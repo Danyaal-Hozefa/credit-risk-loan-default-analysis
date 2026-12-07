@@ -1,0 +1,69 @@
+table_name,column_name,data_type,description,analytical_role
+applications,application_id,string,Unique identifier for each loan application.,Primary key
+applications,application_date,date,Date the borrower submitted the application.,Application-time feature
+applications,age,integer,Applicant age in completed years; bounded from 21 to 65.,Application-time feature
+applications,gender,category,Applicant-reported gender category.,Application-time feature
+applications,marital_status,category,Applicant marital status.,Application-time feature
+applications,dependents,integer,Number of financial dependents.,Application-time feature
+applications,education_level,category,Highest reported education category.,Application-time feature
+applications,employment_type,category,"Salaried, self-employed or business owner.",Application-time feature
+applications,employment_years,numeric,Years in current employment/business; includes missing values.,Application-time feature
+applications,residential_status,category,"Owned, rented or living with family.",Application-time feature
+applications,city_tier,category,Synthetic Indian city tier classification.,Application-time feature
+applications,monthly_income,numeric,Reported gross monthly income in INR; includes missing values.,Application-time feature
+applications,annual_income,numeric,Annualized gross income in INR.,Application-time feature
+applications,existing_monthly_emi,numeric,Existing monthly debt/EMI obligations in INR.,Application-time feature
+applications,savings_balance,numeric,Reported savings/bank balance in INR; includes missing values.,Application-time feature
+applications,existing_loan_count,integer,Number of other active loans reported.,Application-time feature
+applications,credit_card_count,integer,Number of credit cards held.,Application-time feature
+applications,banking_relationship_years,numeric,Years of relationship with the bank/lender.,Application-time feature
+applications,credit_score,numeric,"Synthetic CIBIL-style score, 300–900; includes missing values.",Application-time feature
+applications,credit_history_years,numeric,Length of credit history in years.,Application-time feature
+applications,delinquencies_30dpd_count,integer,Historical count of 30+ DPD events.,Application-time feature
+applications,delinquencies_60dpd_count,integer,Historical count of 60+ DPD events.,Application-time feature
+applications,delinquencies_90dpd_count,integer,Historical count of 90+ DPD events.,Application-time feature
+applications,credit_utilization_ratio,numeric,Revolving credit utilization as a fraction; can exceed 1.0.,Application-time feature
+applications,recent_credit_enquiries,integer,Number of recent credit enquiries.,Application-time feature
+applications,previous_default_flag,binary,Indicator for a previous default before this application.,Application-time feature
+applications,past_loan_closures,integer,Number of previously closed loans.,Application-time feature
+applications,loan_purpose,category,Purpose of the requested loan.,Application-time feature
+applications,secured_flag,binary,1 if loan is secured; 0 if unsecured.,Application-time feature
+applications,collateral_value,numeric,Estimated collateral value in INR; null for unsecured loans.,Application-time feature
+applications,loan_amount,numeric,Requested loan principal in INR.,Application-time feature
+applications,loan_tenure_months,integer,Contractual loan tenure in months.,Application-time feature
+applications,interest_rate_annual_pct,numeric,Annual nominal interest rate in percent.,Application-time feature
+applications,monthly_emi,numeric,Calculated monthly instalment in INR.,Application-time feature
+applications,dti_existing,numeric,Existing monthly debt obligations divided by monthly income.,Derived application-time feature
+applications,dti_after_new_loan,numeric,Existing EMI plus proposed EMI divided by monthly income.,Derived application-time feature
+applications,loan_to_annual_income,numeric,Requested principal divided by annual income.,Derived application-time feature
+applications,emi_to_monthly_income,numeric,Proposed EMI divided by monthly income.,Derived application-time feature
+applications,ltv,numeric,Loan amount divided by collateral value; null for unsecured loans.,Derived application-time feature
+applications,application_status,category,Approved or rejected application decision.,Outcome / approval KPI
+applications,loan_id,string,Loan identifier for approved/disbursed applications; null for rejected applications.,Foreign key to loan_performance and repayment_history
+loan_performance,loan_id,string,Unique identifier for each disbursed loan.,Primary key
+loan_performance,disbursement_date,date,Date approved loan was disbursed.,Loan lifecycle field
+loan_performance,observation_end_date,date,End of the 12-month synthetic performance observation window.,Observation boundary
+loan_performance,loan_status,category,"Synthetic status: Current, Late, Defaulted or Closed.",Post-origination outcome
+loan_performance,default,binary,1 if simulated loan reached the synthetic default definition; 0 otherwise.,Target variable
+loan_performance,default_event_month,integer,Observation month when default event occurred; null for non-defaults.,Post-origination outcome
+loan_performance,max_days_past_due,integer,Maximum DPD observed during the 12-month window.,Post-origination outcome
+loan_performance,delinquent_installment_count,integer,Number of installments with DPD greater than zero.,Post-origination outcome
+loan_performance,total_scheduled_amount_12m,numeric,Total scheduled installments during the observation window.,Post-origination outcome
+loan_performance,total_amount_paid_12m,numeric,Total payments received during the observation window.,Post-origination outcome
+loan_performance,outstanding_balance_at_observation,numeric,Estimated principal balance at observation end in INR.,Post-origination outcome
+loan_performance,ead_at_default,numeric,Synthetic exposure at default in INR; populated only for defaults.,Post-origination outcome
+loan_performance,recovery_amount,numeric,Synthetic post-default recovery amount in INR.,Post-origination outcome
+loan_performance,write_off_amount,numeric,Synthetic amount written off in INR.,Post-origination outcome
+loan_performance,realized_lgd,numeric,Synthetic realized loss divided by EAD for defaults.,Post-origination outcome
+loan_performance,realized_loss,numeric,Synthetic write-off amount used as a loss proxy.,Post-origination outcome
+loan_performance,recovery_rate,numeric,Recovery amount divided by EAD for defaults.,Post-origination outcome
+repayment_history,loan_id,string,Loan identifier linking to applications and loan performance.,Foreign key
+repayment_history,installment_number,integer,Sequential monthly installment number in the observation window.,Repayment history
+repayment_history,observation_month,string,Calendar month of the installment.,Repayment history
+repayment_history,payment_due_date,date,Contractual due date for the installment.,Repayment history
+repayment_history,scheduled_installment_amount,numeric,Contractual installment due in INR.,Repayment history
+repayment_history,actual_payment_date,date,Simulated payment date; null when no payment was made.,Repayment history
+repayment_history,amount_paid,numeric,Amount received against the installment in INR.,Repayment history
+repayment_history,days_past_due,integer,Simulated days past due for the installment.,Repayment history
+repayment_history,installment_status,category,"Paid on time, Late/Partial or Defaulted.",Repayment history
+repayment_history,outstanding_principal_after_payment,numeric,Estimated principal outstanding after the installment activity in INR.,Repayment history
